@@ -24,6 +24,13 @@ Right click any token (or an actors prototype token) and bring up the token conf
 
 The module works in combination with the token's grid scale settings (at the top of the Appearance Tab) and the token's Scale slider (also at the top of the Appearance tab). 
 
+### Setting up a swarm on the Prototype Token
+
+To avoid configuring the swarm every time you place a token, set it up once on the actor's prototype token. Open the actor's sheet, open its **Prototype Token** config, and fill in the Swarm section on the **Appearance** tab as described above. Every token you drag onto a scene from that actor afterwards will start as a swarm with those settings.
+
+- Changes to the prototype token only apply to tokens placed **after** the change. Tokens already on a scene keep their own settings; update them individually, or delete and re-place them.
+- You can still change the Swarm settings on an individual placed token; this only affects that token, not the prototype.
+
 ## Example
 Large fly boss token with a small swarm of minion flies around it
 ![image](screenshots/large-boss/giant-fly.png)

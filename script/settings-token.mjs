@@ -57,12 +57,24 @@ function imageSelector(app, flag_name, label) {
     return foundry.applications.fields.createFormGroup({ rootId: app.id, label, input });
 }
 
-// Hook into the token config render
-Hooks.on("renderTokenConfig", (app, html) => {
+// Inject the Swarm settings into a token sheet. Works for both placed tokens (TokenConfig) and an
+// actor's prototype token (PrototypeTokenConfig): both expose `app.token` with getFlag(), and both
+// submit `flags.swarm-reanimated.*` form fields onto the token data. Flags saved on the prototype
+// are copied to every token later dragged onto a scene, so the swarm is set up automatically.
+function injectSwarmSettings(app, html) {
     if (!game.user.isGM) return;
+
+    const appearanceTab = html.querySelector("div[data-tab='appearance']");
+    if (!appearanceTab) return;
+
+    // Renders can be partial (e.g. the prototype sheet re-renders only some parts), so drop any
+    // fieldset left by an earlier render. Values are read from app.token, which is the live
+    // preview while the sheet is open, so unsaved edits are kept.
+    appearanceTab.querySelector("fieldset.swarm-reanimated-settings")?.remove();
 
     // Create a fieldset to match Foundry's own section styling (e.g. Dynamic Token Ring)
     const fieldset = document.createElement("fieldset");
+    fieldset.classList.add("swarm-reanimated-settings");
     const legend = document.createElement("legend");
     legend.textContent = "Swarm";
     fieldset.append(legend);
@@ -88,8 +100,11 @@ Hooks.on("renderTokenConfig", (app, html) => {
         { placeholder: 1.0, defaultValue: 1.0, step: 0.05, hint: lang("settings.spriteScale") }));
 
     // Add the fieldset to the bottom of the Appearance tab
-    html.querySelector("div[data-tab='appearance']").append(fieldset);
+    appearanceTab.append(fieldset);
 
     // Set the apps height correctly
     app.setPosition();
-});
+}
+
+Hooks.on("renderTokenConfig", injectSwarmSettings);
+Hooks.on("renderPrototypeTokenConfig", injectSwarmSettings);
